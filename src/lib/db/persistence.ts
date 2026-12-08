@@ -1,4 +1,4 @@
-import { getD1 } from "./d1";
+import { ensureSchema, getD1 } from "./d1";
 
 export interface ConversationRow {
   id: string;
@@ -33,12 +33,14 @@ export interface UsageRow {
   createdAt: string;
 }
 
-function db() {
-  return getD1();
+async function db() {
+  const d = getD1();
+  if (d) await ensureSchema();
+  return d;
 }
 
 export async function createConversation(id: string, title?: string): Promise<void> {
-  const d = db();
+  const d = await db();
   if (!d) return;
   const now = new Date().toISOString();
   await d
@@ -48,7 +50,7 @@ export async function createConversation(id: string, title?: string): Promise<vo
 }
 
 export async function addMessage(id: string, conversationId: string, role: string, content: string): Promise<void> {
-  const d = db();
+  const d = await db();
   if (!d) return;
   const now = new Date().toISOString();
   await d
@@ -58,7 +60,7 @@ export async function addMessage(id: string, conversationId: string, role: strin
 }
 
 export async function listMessages(conversationId: string): Promise<MessageRow[]> {
-  const d = db();
+  const d = await db();
   if (!d) return [];
   const res = await d
     .prepare(
@@ -76,7 +78,7 @@ export async function listMessages(conversationId: string): Promise<MessageRow[]
 }
 
 export async function upsertTask(task: TaskRow): Promise<void> {
-  const d = db();
+  const d = await db();
   if (!d) return;
   await d
     .prepare(
@@ -97,7 +99,7 @@ export async function upsertTask(task: TaskRow): Promise<void> {
 }
 
 export async function getTask(id: string): Promise<TaskRow | null> {
-  const d = db();
+  const d = await db();
   if (!d) return null;
   const r = await d
     .prepare(
@@ -128,7 +130,7 @@ export async function getTask(id: string): Promise<TaskRow | null> {
 }
 
 export async function listTasks(limit = 50): Promise<TaskRow[]> {
-  const d = db();
+  const d = await db();
   if (!d) return [];
   const res = await d
     .prepare(
@@ -160,7 +162,7 @@ export async function listTasks(limit = 50): Promise<TaskRow[]> {
 export async function recordUsage(
   u: Omit<UsageRow, "id" | "createdAt"> & { id?: string; createdAt?: string },
 ): Promise<void> {
-  const d = db();
+  const d = await db();
   if (!d) return;
   const id = u.id ?? crypto.randomUUID();
   const now = u.createdAt ?? new Date().toISOString();
@@ -173,7 +175,7 @@ export async function recordUsage(
 }
 
 export async function audit(actor: string | undefined, action: string, detail?: string): Promise<void> {
-  const d = db();
+  const d = await db();
   if (!d) return;
   const id = crypto.randomUUID();
   const now = new Date().toISOString();

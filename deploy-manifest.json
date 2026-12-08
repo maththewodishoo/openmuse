@@ -1,0 +1,7 @@
+{
+  "entrypoint": "index.js",
+  "compatibilityDate": "2026-09-10",
+  "modules": [{ "name": "index.js", "type": "esm", "path": "./dist/server/bundle.js" }],
+  "assetsDirectory": "./dist/client",
+  "spa": true
+}
