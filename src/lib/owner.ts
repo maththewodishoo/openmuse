@@ -20,6 +20,6 @@ export const getOwnerContext = createServerFn({ method: "GET" }).handler(async (
   return {
     csrf: session.csrf,
     environment,
-    sessionLinkBase: `${apiUrl}/projects/${encodeURIComponent(projectId)}/sessions`,
+    sessionLinkBase: `${apiUrl}/projects/${encodeURIComponent(projectId ?? "")}/sessions`,
   };
 });

@@ -13,6 +13,7 @@ opencomputer/agents/*/.opencomputer/
 opencomputer/agents/*/workspace/
 opencomputer/agents/*/memory.ts
 opencomputer/agents/*/tools/app.ts
+opencomputer/agents/*/tools/model-gateway.ts
 playwright-report/
 test-results/
 *.log

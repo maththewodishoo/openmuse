@@ -73,6 +73,12 @@ Worker's origin. Open the URL and sign in with `OPENMUSE_OWNER_SECRET`. The
 sign-in registers `OPENMUSE_AGENT_SECRET` with the platform for that origin
 (`src/lib/oc/installation.ts`); nothing else to upload.
 
+The optional Experiential Labs gateway is configured on the OpenComputer side
+(`opencomputer secrets` and `opencomputer env`), not as Worker secrets: the
+agents call it directly. See
+[configuration](../configuration.md#optional-model-gateway). The Worker needs
+no extra binding for it.
+
 If the Worker was deployed with `OPENMUSE_APP_ORIGIN` set to another origin
 (a local tunnel from an earlier `setup`), the sign-in registers that origin
 instead; delete the secret (`npx wrangler secret delete OPENMUSE_APP_ORIGIN`)

@@ -42,7 +42,7 @@ export function documentIdValid(id: string): boolean {
 }
 
 function base(resource: Resource): string {
-  return `${env().apiUrl}/api/managed-agents/projects/${encodeURIComponent(env().projectId)}/memory/${resource}/documents`;
+  return `${env().apiUrl}/api/managed-agents/projects/${encodeURIComponent(env().projectId ?? "")}/memory/${resource}/documents`;
 }
 
 function url(resource: Resource, id?: string, query: Record<string, string> = {}): string {
@@ -67,7 +67,7 @@ async function call(
   const response = await fetch(target, {
     ...init,
     headers: {
-      "x-api-key": env().apiKey,
+      "x-api-key": env().apiKey ?? "",
       accept: "application/json",
       ...(init.body ? { "content-type": "application/json" } : {}),
       ...(init.headers ?? {}),

@@ -6,7 +6,11 @@
 //  2. scripts/templates/app-connection.ts -> each agent's tools/app.ts
 //     with the app origin from OPENMUSE_APP_ORIGIN (the CLI reads
 //     defineConnection() origins from source, so it must be a literal)
-//  3. removes the CLI's previous generated runtime so doctor does not scan it.
+//  3. scripts/templates/model-gateway.ts -> the topic worker's
+//     tools/model-gateway.ts: the optional Experiential Labs gateway tool. Its
+//     origin is fixed by the source contract, and tool names are unique per
+//     project, so only the worker declares it.
+//  4. removes the CLI's previous generated runtime so doctor does not scan it.
 
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -26,6 +30,7 @@ if (url.protocol !== "https:" || url.pathname !== "/" || url.search || url.hash)
 }
 const memory = await readFile(new URL("scripts/templates/memory.ts", root), "utf8");
 const connection = await readFile(new URL("scripts/templates/app-connection.ts", root), "utf8");
+const modelGateway = await readFile(new URL("scripts/templates/model-gateway.ts", root), "utf8");
 
 for (const agent of agents) {
   const dir = new URL(`opencomputer/agents/${agent}/`, root);
@@ -40,4 +45,11 @@ for (const agent of agents) {
     connection.replace("__APP_ORIGIN__", url.origin).replace("__AGENT__", agent),
   );
 }
+
+// The gateway tool belongs to the worker only: tool names must be unique in a
+// project, and the worker is the agent that research, writing and analysis
+// runs in. The copy is generated so the connection's literal stays in one file.
+const workerTools = new URL("opencomputer/agents/topic-worker/tools/", root);
+await mkdir(workerTools, { recursive: true });
+await writeFile(new URL("model-gateway.ts", workerTools), modelGateway);
 console.log(`Prepared agents for app origin ${url.origin}.`);

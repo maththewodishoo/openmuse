@@ -122,7 +122,23 @@ that this app does not have.
   model runs on OpenComputer, which holds the provider credentials. Changing
   it means editing that literal (and the `MODEL` constant the instructions
   name), then `npm run deploy:agents` and replacing the coordinator from the
-  owner menu.
+  owner menu. The harness accepts `openrouter/<provider>/<model>` strings and,
+  on Pro/Max with a connected account, the native `openai` provider; there is
+  no custom base URL, so the session model cannot be routed to an external
+  gateway. Model inference is included in the OpenComputer account, not billed
+  to the Worker.
+- Experiential Labs is an optional **tool**, not the session model: the topic
+  worker's `ask_model` sends one prompt to `api.experientiallabs.ai/v1` and
+  returns its text. It is off unless `OPENMUSE_MODEL_GATEWAY=experiential` is
+  set, and empty unless `EXPLABS_API_KEY` is configured as an OpenComputer
+  managed secret. Enabling it can add gateway usage on top of OpenComputer and
+  is not required for the $0 path.
+- Can this run at $0? The app side can: Cloudflare Workers, KV and Cron on the
+  free plan, with no add-on service. The agent side needs a free-to-create
+  OpenComputer account; model inference is charged by OpenComputer under its
+  own plan, which is outside this repository. The gateway is optional and Free
+  core access there requires card or payment verification, so a $0 gateway is
+  not available without one — leaving it off keeps the installation unchanged.
 - "Browser automation" here is the worker's own cloud computer: shell,
   filesystem and network access through the agent's `shell`/`sandbox_exec`
   tools. There is no separate browser service, headless browser pool or paid

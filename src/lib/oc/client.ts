@@ -67,7 +67,7 @@ async function requestWithStatus<T>(
   const response = await fetch(`${env().apiUrl}/api/managed-agents${path}`, {
     ...rest,
     headers: {
-      "x-api-key": env().apiKey,
+      "x-api-key": env().apiKey ?? "",
       accept: "application/json",
       ...(rest.body ? { "content-type": "application/json" } : {}),
       ...(idempotencyKey ? { "idempotency-key": idempotencyKey } : {}),
@@ -101,7 +101,7 @@ async function requestWithStatus<T>(
   return { status: response.status, body: body as T };
 }
 
-const project = () => `/projects/${encodeURIComponent(env().projectId)}`;
+const project = () => `/projects/${encodeURIComponent(env().projectId ?? "")}`;
 
 export const oc = {
   // A session bound to memory documents at creation; the bindings are fixed

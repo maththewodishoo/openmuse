@@ -15,7 +15,11 @@ import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiProfileRouteImport } from './routes/api/profile'
 import { Route as AppTopicsIdRouteImport } from './routes/_app.topics.$id'
+import { Route as ApiAgentRunRouteImport } from './routes/api/agent/run'
 import { Route as ApiAgentStartTopicRouteImport } from './routes/api/agent/start-topic'
+import { Route as ApiAiChatRouteImport } from './routes/api/ai/chat'
+import { Route as ApiAiHealthRouteImport } from './routes/api/ai/health'
+import { Route as ApiAiProvidersRouteImport } from './routes/api/ai/providers'
 import { Route as ApiAuthLoginRouteImport } from './routes/api/auth/login'
 import { Route as ApiAuthLogoutRouteImport } from './routes/api/auth/logout'
 import { Route as ApiAuthMeRouteImport } from './routes/api/auth/me'
@@ -59,9 +63,29 @@ const AppTopicsIdRoute = AppTopicsIdRouteImport.update({
   path: '/topics/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiAgentRunRoute = ApiAgentRunRouteImport.update({
+  id: '/api/agent/run',
+  path: '/api/agent/run',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAgentStartTopicRoute = ApiAgentStartTopicRouteImport.update({
   id: '/api/agent/start-topic',
   path: '/api/agent/start-topic',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiChatRoute = ApiAiChatRouteImport.update({
+  id: '/api/ai/chat',
+  path: '/api/ai/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiHealthRoute = ApiAiHealthRouteImport.update({
+  id: '/api/ai/health',
+  path: '/api/ai/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiProvidersRoute = ApiAiProvidersRouteImport.update({
+  id: '/api/ai/providers',
+  path: '/api/ai/providers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthLoginRoute = ApiAuthLoginRouteImport.update({
@@ -137,7 +161,11 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/api/profile': typeof ApiProfileRoute
   '/topics/$id': typeof AppTopicsIdRoute
+  '/api/agent/run': typeof ApiAgentRunRoute
   '/api/agent/start-topic': typeof ApiAgentStartTopicRoute
+  '/api/ai/chat': typeof ApiAiChatRoute
+  '/api/ai/health': typeof ApiAiHealthRoute
+  '/api/ai/providers': typeof ApiAiProvidersRoute
   '/api/auth/login': typeof ApiAuthLoginRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
@@ -158,7 +186,11 @@ export interface FileRoutesByTo {
   '/api/profile': typeof ApiProfileRoute
   '/': typeof AppIndexRoute
   '/topics/$id': typeof AppTopicsIdRoute
+  '/api/agent/run': typeof ApiAgentRunRoute
   '/api/agent/start-topic': typeof ApiAgentStartTopicRoute
+  '/api/ai/chat': typeof ApiAiChatRoute
+  '/api/ai/health': typeof ApiAiHealthRoute
+  '/api/ai/providers': typeof ApiAiProvidersRoute
   '/api/auth/login': typeof ApiAuthLoginRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
@@ -181,7 +213,11 @@ export interface FileRoutesById {
   '/api/profile': typeof ApiProfileRoute
   '/_app/': typeof AppIndexRoute
   '/_app/topics/$id': typeof AppTopicsIdRoute
+  '/api/agent/run': typeof ApiAgentRunRoute
   '/api/agent/start-topic': typeof ApiAgentStartTopicRoute
+  '/api/ai/chat': typeof ApiAiChatRoute
+  '/api/ai/health': typeof ApiAiHealthRoute
+  '/api/ai/providers': typeof ApiAiProvidersRoute
   '/api/auth/login': typeof ApiAuthLoginRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
@@ -204,7 +240,11 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/profile'
     | '/topics/$id'
+    | '/api/agent/run'
     | '/api/agent/start-topic'
+    | '/api/ai/chat'
+    | '/api/ai/health'
+    | '/api/ai/providers'
     | '/api/auth/login'
     | '/api/auth/logout'
     | '/api/auth/me'
@@ -225,7 +265,11 @@ export interface FileRouteTypes {
     | '/api/profile'
     | '/'
     | '/topics/$id'
+    | '/api/agent/run'
     | '/api/agent/start-topic'
+    | '/api/ai/chat'
+    | '/api/ai/health'
+    | '/api/ai/providers'
     | '/api/auth/login'
     | '/api/auth/logout'
     | '/api/auth/me'
@@ -247,7 +291,11 @@ export interface FileRouteTypes {
     | '/api/profile'
     | '/_app/'
     | '/_app/topics/$id'
+    | '/api/agent/run'
     | '/api/agent/start-topic'
+    | '/api/ai/chat'
+    | '/api/ai/health'
+    | '/api/ai/providers'
     | '/api/auth/login'
     | '/api/auth/logout'
     | '/api/auth/me'
@@ -268,7 +316,11 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiProfileRoute: typeof ApiProfileRoute
+  ApiAgentRunRoute: typeof ApiAgentRunRoute
   ApiAgentStartTopicRoute: typeof ApiAgentStartTopicRoute
+  ApiAiChatRoute: typeof ApiAiChatRoute
+  ApiAiHealthRoute: typeof ApiAiHealthRoute
+  ApiAiProvidersRoute: typeof ApiAiProvidersRoute
   ApiAuthLoginRoute: typeof ApiAuthLoginRoute
   ApiAuthLogoutRoute: typeof ApiAuthLogoutRoute
   ApiAuthMeRoute: typeof ApiAuthMeRoute
@@ -328,11 +380,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTopicsIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/agent/run': {
+      id: '/api/agent/run'
+      path: '/api/agent/run'
+      fullPath: '/api/agent/run'
+      preLoaderRoute: typeof ApiAgentRunRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/agent/start-topic': {
       id: '/api/agent/start-topic'
       path: '/api/agent/start-topic'
       fullPath: '/api/agent/start-topic'
       preLoaderRoute: typeof ApiAgentStartTopicRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/chat': {
+      id: '/api/ai/chat'
+      path: '/api/ai/chat'
+      fullPath: '/api/ai/chat'
+      preLoaderRoute: typeof ApiAiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/health': {
+      id: '/api/ai/health'
+      path: '/api/ai/health'
+      fullPath: '/api/ai/health'
+      preLoaderRoute: typeof ApiAiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/providers': {
+      id: '/api/ai/providers'
+      path: '/api/ai/providers'
+      fullPath: '/api/ai/providers'
+      preLoaderRoute: typeof ApiAiProvidersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/login': {
@@ -446,7 +526,11 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiProfileRoute: ApiProfileRoute,
+  ApiAgentRunRoute: ApiAgentRunRoute,
   ApiAgentStartTopicRoute: ApiAgentStartTopicRoute,
+  ApiAiChatRoute: ApiAiChatRoute,
+  ApiAiHealthRoute: ApiAiHealthRoute,
+  ApiAiProvidersRoute: ApiAiProvidersRoute,
   ApiAuthLoginRoute: ApiAuthLoginRoute,
   ApiAuthLogoutRoute: ApiAuthLogoutRoute,
   ApiAuthMeRoute: ApiAuthMeRoute,

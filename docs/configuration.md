@@ -56,6 +56,62 @@ installation ID distinguishes session creation keys; it does not isolate
 the shared notes, worker subscriptions or installation secret. Another
 installation signing in can replace that secret and its allowed origin.
 
+## Optional model gateway
+
+OpenMuse can reach [Experiential Labs](https://docs.experientiallabs.ai/) as an
+optional model gateway. This is **not** the agents' own inference: the
+OpenComputer harness runs the model loop itself and accepts only
+`openrouter/<provider>/<model>` strings, or the native `openai` provider for a
+connected Codex account. It exposes no base-URL setting, so a third-party
+gateway cannot serve the session's model. The integration is therefore the
+topic worker's optional `ask_model` tool: one self-contained prompt, sent to a
+gateway model, returned as text. Claude stays the model of both agents.
+
+It is off by default and configured entirely in server-side stores:
+
+| Name | Where | Purpose |
+| --- | --- | --- |
+| `EXPLABS_API_KEY` | OpenComputer managed secret for the agents (`opencomputer/.env.local`, then upload) | Bearer token for the gateway. Never in app source, agent source, prompts, logs or the browser. |
+| `OPENMUSE_MODEL_GATEWAY` | OpenComputer agent runtime variable | `experiential` attaches the tool; absent or any other value leaves it off. |
+| `EXPLABS_MODEL` | OpenComputer agent runtime variable | Optional default model slug; otherwise `claude-haiku-5.5`. A per-call `model` argument overrides it. |
+
+Setup, once the OpenComputer project is linked:
+
+```sh
+# name only, no value, in the ignored file
+printf '%s\n' 'EXPLABS_API_KEY=' >> opencomputer/.env.local   # then paste the xpl_ key after it
+printf %s "$EXPLABS_API_KEY" | npx opencomputer secrets set EXPLABS_API_KEY --value-stdin
+printf %s experiential | npx opencomputer env set OPENMUSE_MODEL_GATEWAY --value-stdin
+npm run deploy:agents
+```
+
+Then replace the coordinator and choose **New computer** in a topic so its
+worker session picks up the tool; sessions keep their deployed tool set. Set
+the variables for `--environment production` as well when the agents run
+production.
+
+The base URL is `https://api.experientiallabs.ai` and is a literal in
+[the gateway template](../scripts/templates/model-gateway.ts), because
+OpenComputer validates a connection's origin from source and rejects
+credentials for undeclared destinations. Pointing the tool at a different host
+is a source change and a redeploy, not an environment change; that isolation
+is what keeps the key from being sent anywhere else. The request path is
+`/v1/chat/completions` (OpenAI Chat Completions).
+
+`GET /v1/models` with the key lists the slugs that key can call; the
+[keyless catalog](https://api.experientiallabs.ai/api/models) lists them too.
+Verify a real request before relying on it:
+
+```sh
+curl -sS https://api.experientiallabs.ai/v1/chat/completions \
+  -H "Authorization: Bearer $EXPLABS_API_KEY" -H 'Content-Type: application/json' \
+  -d '{"model":"claude-haiku-5.5","messages":[{"role":"user","content":"Reply with OK."}],"max_tokens":8}'
+```
+
+If the key is absent or invalid the gateway answers `401 invalid_key`; the tool
+returns an error and the worker continues without it. No mock or canned reply
+is substituted anywhere.
+
 ## State and notes
 
 The app stores `state.json`: current and previous session IDs, subscription
@@ -106,3 +162,23 @@ not invalidate existing cookies.
 Rotate an OpenComputer key in OpenComputer and update the app's copy
 separately. After changing `OPENMUSE_AGENT_SECRET` (at least 32 random
 characters), restart the app and sign in again to register its new value.
+
+## Independent runtime (optional)
+
+OpenMuse can run its own agent runtime without OpenComputer by setting
+`OPENMUSE_RUNTIME=independent`. In that mode the OpenComputer variables are
+not required. The independent runtime calls an AI provider directly from the
+server:
+
+- Primary provider: `OPENMUSE_PRIMARY_PROVIDER` (experiential, openai,
+  openrouter, anthropic, local; default experiential).
+- Primary model: `OPENMUSE_PRIMARY_MODEL` (optional override).
+- Provider keys (server only, never in the browser bundle):
+  `EXPLABS_API_KEY`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`,
+  `ANTHROPIC_API_KEY`, plus `EXPLABS_BASE_URL`, `OPENAI_BASE_URL`,
+  `OPENROUTER_BASE_URL`, `ANTHROPIC_BASE_URL`, `LOCAL_MODEL_BASE_URL`.
+- Request timeout: `OPENMUSE_AI_TIMEOUT_MS` (default 60000).
+
+Endpoints (owner only): `/api/ai/chat`, `/api/ai/providers`, `/api/ai/health`,
+`/api/agent/run`. A real provider credential is required for a live request.
+The Cloudflare D1 schema lives in `migrations/0001_init.sql`.
