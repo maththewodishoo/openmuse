@@ -11,16 +11,20 @@
 // Node server to the internet without a proxy; the app origin must be https
 // for the agents to reach it anyway. Cloudflare ignores the extra key.
 import handler from "@tanstack/react-start/server-entry";
+import { bindD1Database, type D1DatabaseLike } from "@/lib/db/d1";
 import { tick } from "@/lib/return-path";
 import { ensureReturnPathTimer } from "@/lib/return-path/timer";
 import { bindKvNamespace, type KvNamespaceLike } from "@/lib/store/kv";
 
 interface WorkerBindings {
   readonly OPENMUSE_STORE?: KvNamespaceLike;
+  readonly OPENMUSE_DB?: D1DatabaseLike;
+  readonly DB?: D1DatabaseLike;
 }
 
 function bind(bindings: WorkerBindings | undefined): void {
   if (bindings?.OPENMUSE_STORE) bindKvNamespace(bindings.OPENMUSE_STORE);
+  bindD1Database(bindings?.OPENMUSE_DB ?? bindings?.DB);
 }
 
 export default {

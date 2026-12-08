@@ -21,6 +21,21 @@ export function allProviders(): Record<ProviderId, ProviderConfig> {
   });
 }
 
+export function fallbackProviderIds(): string[] {
+  const raw = env().fallbackProviders;
+  if (!raw) return [];
+  return raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+export function fallbackProviders(): ProviderConfig[] {
+  return fallbackProviderIds()
+    .map((id) => providerById(id))
+    .filter((p): p is ProviderConfig => Boolean(p));
+}
+
 export function primaryProvider(): ProviderConfig {
   const e = env();
   const all = allProviders();

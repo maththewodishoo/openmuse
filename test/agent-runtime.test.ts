@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { InMemoryMemoryStore } from "@/lib/agent/memory";
 import { runAgent } from "@/lib/agent/runtime";
 import { ToolRegistry } from "@/lib/agent/tools";
-import { InMemoryMemoryStore } from "@/lib/agent/memory";
 import type { ProviderConfig } from "@/lib/ai/providers";
 
 const provider: ProviderConfig = {
@@ -53,7 +53,12 @@ describe("agent runtime", () => {
     fetchMock.mockResolvedValueOnce(
       new Response(
         JSON.stringify({
-          choices: [{ message: { content: "", tool_calls: [{ id: "t1", function: { name: "echo", arguments: "{\"x\":5}" } }] }, finish_reason: "tool_calls" }],
+          choices: [
+            {
+              message: { content: "", tool_calls: [{ id: "t1", function: { name: "echo", arguments: '{"x":5}' } }] },
+              finish_reason: "tool_calls",
+            },
+          ],
           usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
         }),
         { status: 200, headers: { "content-type": "application/json" } },
@@ -74,7 +79,7 @@ describe("agent runtime", () => {
       description: "echo",
       parameters: { type: "object" },
       permission: "read",
-      run: async (input: { x: number }) => ({ doubled: input.x * 2 }),
+      run: async (input: unknown) => ({ doubled: (input as { x: number }).x * 2 }),
     });
     const memory = new InMemoryMemoryStore();
     const result = await runAgent({
@@ -88,6 +93,6 @@ describe("agent runtime", () => {
       memory,
     });
     expect(result.finalText).toBe("result was 5");
-    expect(result.steps[0].toolCalls[0].name).toBe("echo");
+    expect(result.steps[0]?.toolCalls[0]?.name).toBe("echo");
   });
 });

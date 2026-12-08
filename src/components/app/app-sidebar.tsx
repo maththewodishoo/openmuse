@@ -69,6 +69,19 @@ export function AppSidebar() {
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={location.pathname === "/dashboard"}
+              tooltip="Dashboard"
+              onClick={close}
+            >
+              <Link to="/dashboard">
+                <MessageSquareIcon />
+                <span className="font-medium">Dashboard</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>

@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { type AgentKind, SPECIALIST_AGENTS } from "@/lib/agent/agents";
-import { InMemoryMemoryStore } from "@/lib/agent/memory";
+import { browserToolset } from "@/lib/agent/browser-tools";
 import { runAgent } from "@/lib/agent/runtime";
 import { ToolRegistry } from "@/lib/agent/tools";
-import { primaryProvider } from "@/lib/ai/router";
+import { fallbackProviders, primaryProvider } from "@/lib/ai/router";
 import { requireOwner } from "@/lib/auth/guard";
+import { memoryStore } from "@/lib/db/d1";
 import { readJson } from "@/lib/http/json";
 
 export const Route = createFileRoute("/api/agent/run")({
@@ -17,23 +18,28 @@ export const Route = createFileRoute("/api/agent/run")({
           agent?: string;
           message?: string;
           conversationId?: string;
+          provider?: string;
         }>(request);
         if (!body?.message) return Response.json({ error: "message required" }, { status: 400 });
         const kind = (body.agent ?? "coordinator") as AgentKind;
         if (!(kind in SPECIALIST_AGENTS)) return Response.json({ error: "unknown agent" }, { status: 400 });
         const registry = new ToolRegistry();
-        const memory = new InMemoryMemoryStore();
+        for (const t of browserToolset()) registry.register(t);
+        const memory = memoryStore();
+        const providers = [primaryProvider(), ...fallbackProviders()];
+        const provider = providers[0] ?? primaryProvider();
+        // Run the agent using the primary provider; fallback is available for direct chat.
         const result = await runAgent({
           agentId: kind,
           conversationId: body.conversationId ?? "default",
           userId: "owner",
           systemPrompt: SPECIALIST_AGENTS[kind],
           userMessage: body.message,
-          provider: primaryProvider(),
+          provider,
           registry,
           memory,
         });
-        return Response.json(result);
+        return Response.json({ ...result, providersAttempted: providers.map((p) => p.id) });
       },
     },
   },

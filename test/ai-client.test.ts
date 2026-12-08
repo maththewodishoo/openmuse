@@ -45,7 +45,9 @@ describe("ai client", () => {
   });
 
   it("health check ok", async () => {
-    (fetch as unknown as { mockResolvedValue: (v: unknown) => void }).mockResolvedValue(new Response("{}", { status: 200 }));
+    (fetch as unknown as { mockResolvedValue: (v: unknown) => void }).mockResolvedValue(
+      new Response("{}", { status: 200 }),
+    );
     const h = await providerHealth(provider);
     expect(h.ok).toBe(true);
   });

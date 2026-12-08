@@ -24,6 +24,7 @@ export interface Env {
   // Independent AI providers
   readonly primaryProvider: string;
   readonly primaryModel?: string;
+  readonly fallbackProviders?: string;
   readonly explabsApiKey?: string;
   readonly explabsBaseUrl?: string;
   readonly explabsModel?: string;
@@ -104,6 +105,7 @@ export function env(): Env {
     secureCookies: read("OPENMUSE_ALLOW_INSECURE_COOKIES") !== "1",
     primaryProvider: read("OPENMUSE_PRIMARY_PROVIDER") ?? "experiential",
     ...(read("OPENMUSE_PRIMARY_MODEL") ? { primaryModel: read("OPENMUSE_PRIMARY_MODEL") } : {}),
+    ...(read("OPENMUSE_FALLBACK_PROVIDERS") ? { fallbackProviders: read("OPENMUSE_FALLBACK_PROVIDERS") } : {}),
     explabsApiKey: read("EXPLABS_API_KEY"),
     ...(read("EXPLABS_BASE_URL") ? { explabsBaseUrl: read("EXPLABS_BASE_URL") } : {}),
     ...(read("EXPLABS_MODEL") ? { explabsModel: read("EXPLABS_MODEL") } : {}),
