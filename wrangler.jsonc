@@ -14,7 +14,7 @@
   // the cloned repository.
   "kv_namespaces": [{ "binding": "OPENMUSE_STORE", "id": "openmuse-store-local" }],
   "d1_databases": [
-    { "binding": "OPENMUSE_DB", "database_name": "openmuse", "database_id": "00000000-0000-0000-0000-000000000000" }
+    { "binding": "OPENMUSE_DB", "database_name": "openmuse", "database_id": "dbbd1a25-bdd7-43e8-b302-94c0bdb6fd50" }
   ],
   "vars": { "OPENMUSE_STATE_STORE": "kv" }
 }
