@@ -6,6 +6,7 @@ import { ToolRegistry } from "@/lib/agent/tools";
 import { fallbackProviders, primaryProvider } from "@/lib/ai/router";
 import { requireOwner } from "@/lib/auth/guard";
 import { memoryStore } from "@/lib/db/d1";
+import { audit, recordUsage, upsertTask } from "@/lib/db/persistence";
 import { readJson } from "@/lib/http/json";
 
 export const Route = createFileRoute("/api/agent/run")({
@@ -28,6 +29,18 @@ export const Route = createFileRoute("/api/agent/run")({
         const memory = memoryStore();
         const providers = [primaryProvider(), ...fallbackProviders()];
         const provider = providers[0] ?? primaryProvider();
+        const taskId = crypto.randomUUID();
+        const now = new Date().toISOString();
+        await upsertTask({
+          id: taskId,
+          agentId: kind,
+          conversationId: body.conversationId,
+          input: body.message,
+          status: "running",
+          createdAt: now,
+          updatedAt: now,
+        });
+        await audit("owner", "agent.run", `${kind}: ${body.message.slice(0, 120)}`);
         // Run the agent using the primary provider; fallback is available for direct chat.
         const result = await runAgent({
           agentId: kind,
@@ -39,7 +52,24 @@ export const Route = createFileRoute("/api/agent/run")({
           registry,
           memory,
         });
-        return Response.json({ ...result, providersAttempted: providers.map((p) => p.id) });
+        await upsertTask({
+          id: taskId,
+          agentId: kind,
+          conversationId: body.conversationId,
+          input: body.message,
+          status: result.error ? "failed" : "completed",
+          result: result.finalText,
+          createdAt: now,
+          updatedAt: new Date().toISOString(),
+        });
+        await recordUsage({
+          provider: provider.id,
+          model: provider.defaultModel,
+          promptTokens: result.usage.promptTokens,
+          completionTokens: result.usage.completionTokens,
+          totalTokens: result.usage.totalTokens,
+        });
+        return Response.json({ ...result, taskId, providersAttempted: providers.map((p) => p.id) });
       },
     },
   },

@@ -13,9 +13,12 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
+import { Route as ApiConversationsRouteImport } from './routes/api/conversations'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiProfileRouteImport } from './routes/api/profile'
+import { Route as ApiTasksRouteImport } from './routes/api/tasks'
 import { Route as AppTopicsIdRouteImport } from './routes/_app.topics.$id'
+import { Route as ApiAgentOrchestrateRouteImport } from './routes/api/agent/orchestrate'
 import { Route as ApiAgentRunRouteImport } from './routes/api/agent/run'
 import { Route as ApiAgentStartTopicRouteImport } from './routes/api/agent/start-topic'
 import { Route as ApiAiChatRouteImport } from './routes/api/ai/chat'
@@ -54,6 +57,11 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiConversationsRoute = ApiConversationsRouteImport.update({
+  id: '/api/conversations',
+  path: '/api/conversations',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
@@ -64,10 +72,20 @@ const ApiProfileRoute = ApiProfileRouteImport.update({
   path: '/api/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTasksRoute = ApiTasksRouteImport.update({
+  id: '/api/tasks',
+  path: '/api/tasks',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppTopicsIdRoute = AppTopicsIdRouteImport.update({
   id: '/topics/$id',
   path: '/topics/$id',
   getParentRoute: () => AppRoute,
+} as any)
+const ApiAgentOrchestrateRoute = ApiAgentOrchestrateRouteImport.update({
+  id: '/api/agent/orchestrate',
+  path: '/api/agent/orchestrate',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAgentRunRoute = ApiAgentRunRouteImport.update({
   id: '/api/agent/run',
@@ -165,9 +183,12 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
   '/dashboard': typeof AppDashboardRoute
+  '/api/conversations': typeof ApiConversationsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/profile': typeof ApiProfileRoute
+  '/api/tasks': typeof ApiTasksRoute
   '/topics/$id': typeof AppTopicsIdRoute
+  '/api/agent/orchestrate': typeof ApiAgentOrchestrateRoute
   '/api/agent/run': typeof ApiAgentRunRoute
   '/api/agent/start-topic': typeof ApiAgentStartTopicRoute
   '/api/ai/chat': typeof ApiAiChatRoute
@@ -190,10 +211,13 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/dashboard': typeof AppDashboardRoute
+  '/api/conversations': typeof ApiConversationsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/profile': typeof ApiProfileRoute
+  '/api/tasks': typeof ApiTasksRoute
   '/': typeof AppIndexRoute
   '/topics/$id': typeof AppTopicsIdRoute
+  '/api/agent/orchestrate': typeof ApiAgentOrchestrateRoute
   '/api/agent/run': typeof ApiAgentRunRoute
   '/api/agent/start-topic': typeof ApiAgentStartTopicRoute
   '/api/ai/chat': typeof ApiAiChatRoute
@@ -218,10 +242,13 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/_app/dashboard': typeof AppDashboardRoute
+  '/api/conversations': typeof ApiConversationsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/profile': typeof ApiProfileRoute
+  '/api/tasks': typeof ApiTasksRoute
   '/_app/': typeof AppIndexRoute
   '/_app/topics/$id': typeof AppTopicsIdRoute
+  '/api/agent/orchestrate': typeof ApiAgentOrchestrateRoute
   '/api/agent/run': typeof ApiAgentRunRoute
   '/api/agent/start-topic': typeof ApiAgentStartTopicRoute
   '/api/ai/chat': typeof ApiAiChatRoute
@@ -247,9 +274,12 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/dashboard'
+    | '/api/conversations'
     | '/api/health'
     | '/api/profile'
+    | '/api/tasks'
     | '/topics/$id'
+    | '/api/agent/orchestrate'
     | '/api/agent/run'
     | '/api/agent/start-topic'
     | '/api/ai/chat'
@@ -272,10 +302,13 @@ export interface FileRouteTypes {
   to:
     | '/login'
     | '/dashboard'
+    | '/api/conversations'
     | '/api/health'
     | '/api/profile'
+    | '/api/tasks'
     | '/'
     | '/topics/$id'
+    | '/api/agent/orchestrate'
     | '/api/agent/run'
     | '/api/agent/start-topic'
     | '/api/ai/chat'
@@ -299,10 +332,13 @@ export interface FileRouteTypes {
     | '/_app'
     | '/login'
     | '/_app/dashboard'
+    | '/api/conversations'
     | '/api/health'
     | '/api/profile'
+    | '/api/tasks'
     | '/_app/'
     | '/_app/topics/$id'
+    | '/api/agent/orchestrate'
     | '/api/agent/run'
     | '/api/agent/start-topic'
     | '/api/ai/chat'
@@ -326,8 +362,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
+  ApiConversationsRoute: typeof ApiConversationsRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiProfileRoute: typeof ApiProfileRoute
+  ApiTasksRoute: typeof ApiTasksRoute
+  ApiAgentOrchestrateRoute: typeof ApiAgentOrchestrateRoute
   ApiAgentRunRoute: typeof ApiAgentRunRoute
   ApiAgentStartTopicRoute: typeof ApiAgentStartTopicRoute
   ApiAiChatRoute: typeof ApiAiChatRoute
@@ -378,6 +417,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/conversations': {
+      id: '/api/conversations'
+      path: '/api/conversations'
+      fullPath: '/api/conversations'
+      preLoaderRoute: typeof ApiConversationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/health': {
       id: '/api/health'
       path: '/api/health'
@@ -392,12 +438,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/tasks': {
+      id: '/api/tasks'
+      path: '/api/tasks'
+      fullPath: '/api/tasks'
+      preLoaderRoute: typeof ApiTasksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/topics/$id': {
       id: '/_app/topics/$id'
       path: '/topics/$id'
       fullPath: '/topics/$id'
       preLoaderRoute: typeof AppTopicsIdRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/agent/orchestrate': {
+      id: '/api/agent/orchestrate'
+      path: '/api/agent/orchestrate'
+      fullPath: '/api/agent/orchestrate'
+      preLoaderRoute: typeof ApiAgentOrchestrateRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/agent/run': {
       id: '/api/agent/run'
@@ -545,8 +605,11 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
+  ApiConversationsRoute: ApiConversationsRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiProfileRoute: ApiProfileRoute,
+  ApiTasksRoute: ApiTasksRoute,
+  ApiAgentOrchestrateRoute: ApiAgentOrchestrateRoute,
   ApiAgentRunRoute: ApiAgentRunRoute,
   ApiAgentStartTopicRoute: ApiAgentStartTopicRoute,
   ApiAiChatRoute: ApiAiChatRoute,
